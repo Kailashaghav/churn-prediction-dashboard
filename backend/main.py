@@ -20,6 +20,9 @@ explainer = shap.TreeExplainer(model)
 
 app = FastAPI(title="Churn Prediction API")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+@app.get("/")
+def root():
+    return {"service": "churn-api", "docs": "/docs", "health": "/api/health"}
 
 
 def level(p: float) -> str:
@@ -40,9 +43,14 @@ def score(df: pd.DataFrame, top_k: int = 8):
 
 # Score the demo customer base once at startup
 RAW = pd.read_csv("data/Telco-Customer-Churn.csv")
-_risk, _, _reasons = score(RAW, top_k=1)
-RAW["risk"] = _risk.round(4)
+_risks, _reasons = [], []
+for i in range(0, len(RAW), 500):
+    r, _, rs = score(RAW.iloc[i:i + 500], top_k=1)
+    _risks.extend(r.tolist())
+    _reasons.extend(rs)
+RAW["risk"] = np.round(_risks, 4)
 RAW["top_reason"] = _reasons
+
 
 
 @app.get("/api/health")
