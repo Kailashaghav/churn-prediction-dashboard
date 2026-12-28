@@ -1,0 +1,9 @@
+pandas
+numpy
+scikit-learn
+xgboost==2.1.4
+shap>=0.46
+joblib
+fastapi
+uvicorn[standard]
+python-multipart
